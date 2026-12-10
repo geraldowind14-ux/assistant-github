@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assistant GitHub & Pages</title>
+<style>
+  :root {
+    --bg: #f6f8fa;
+    --card: #ffffff;
+    --text: #1f2328;
+    --muted: #656d76;
+    --border: #d0d7de;
+    --primary: #0969da;
+    --success: #1a7f37;
+    --success-hover: #116329;
+    --accent-bg: #ddf4ff;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: 1.5rem; line-height: 1.5; }
+  .container { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.5rem; }
+  
+  header { background: #24292f; color: #fff; padding: 1.5rem; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+  header h1 { margin: 0; font-size: 1.35rem; }
+  header p { margin: 0.25rem 0 0; font-size: 0.9rem; color: #8c959f; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  h2 { margin: 0 0 1rem; font-size: 1.1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+
+  /* Formulaire projet */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+  .field { display: flex; flex-direction: column; gap: 0.35rem; }
+  label { font-size: 0.85rem; font-weight: 600; }
+  input[type="text"], textarea {
+    padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; background: var(--bg);
+  }
+  input[type="text"]:focus, textarea:focus { outline: none; border-color: var(--primary); background: #fff; }
+
+  /* Liens générés */
+  .links-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-top: 1.25rem; }
+  .btn-link {
+    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    padding: 0.65rem 1rem; border-radius: 6px; text-decoration: none; font-size: 0.9rem; font-weight: 600;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text); transition: 0.15s;
+  }
+  .btn-link:hover { background: #eaeef2; }
+  .btn-link.primary { background: var(--success); color: #fff; border-color: var(--success); }
+  .btn-link.primary:hover { background: var(--success-hover); }
+
+  /* Checklist */
+  .progress-bar { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; margin-bottom: 1rem; }
+  .progress-fill { height: 100%; background: var(--success); width: 0%; transition: width 0.3s ease; }
+  .step-list { display: flex; flex-direction: column; gap: 0.6rem; }
+  .step {
+    display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.75rem; border: 1px solid var(--border);
+    border-radius: 8px; cursor: pointer; transition: 0.15s;
+  }
+  .step:hover { background: var(--bg); }
+  .step.done { background: #dafbe1; border-color: #aceebb; }
+  .step input[type="checkbox"] { margin-top: 0.25rem; width: 18px; height: 18px; accent-color: var(--success); cursor: pointer; }
+  .step-content strong { display: block; font-size: 0.95rem; }
+  .step-content span { font-size: 0.85rem; color: var(--muted); }
+  code { background: rgba(175,184,193,0.25); padding: 0.15rem 0.35rem; border-radius: 4px; font-family: monospace; font-size: 0.85em; }
+
+  /* Générateur README */
+  .readme-box { position: relative; margin-top: 0.75rem; }
+  textarea { width: 100%; height: 120px; font-family: monospace; font-size: 0.85rem; resize: vertical; }
+  .btn-copy {
+    margin-top: 0.5rem; padding: 0.5rem 1rem; background: var(--primary); color: #fff; border: none;
+    border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem;
+  }
+  .btn-copy:hover { opacity: 0.9; }
+
+  /* Lexique */
+  .glossary { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; }
+  .term { padding: 0.75rem; background: var(--bg); border-radius: 6px; border: 1px solid var(--border); }
+  .term strong { color: var(--primary); display: block; margin-bottom: 0.25rem; font-size: 0.9rem; }
+  .term p { margin: 0; font-size: 0.82rem; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div>
+      <h1>Assistant GitHub & Mise en ligne</h1>
+      <p>Générez vos accès directs et suivez les étapes de publication sans erreur</p>
+    </div>
+    <a href="https://github.com" target="_blank" class="btn-link primary">+ Nouveau Dépôt GitHub</a>
+  </header>
+
+  <!-- 1. Configuration du projet -->
+  <section class="card">
+    <h2>1. Coordonnées de votre projet</h2>
+    <div class="grid-2">
+      <div class="field">
+        <label for="user">Votre pseudo GitHub</label>
+        <input type="text" id="user" placeholder="ex: jean-dupont" value="">
+      </div>
+      <div class="field">
+        <label for="repo">Nom du dépôt (sans espaces)</label>
+        <input type="text" id="repo" placeholder="ex: patron-boite" value="patron-boite">
+      </div>
+    </div>
+
+    <div class="links-grid" id="links-container">
+      <a id="lnk-repo" href="#" target="_blank" class="btn-link">📁 Dépôt (Code)</a>
+      <a id="lnk-new" href="#" target="_blank" class="btn-link">📄 Créer index.html</a>
+      <a id="lnk-pages" href="#" target="_blank" class="btn-link">⚙️ Réglages Pages</a>
+      <a id="lnk-live" href="#" target="_blank" class="btn-link primary">🌐 Ouvrir le site en ligne</a>
+    </div>
+  </section>
+
+  <!-- 2. Checklist interactive -->
+  <section class="card">
+    <h2>2. Checklist de mise en ligne (<span id="progress-text">0/5</span>)</h2>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="step-list" id="checklist">
+      <label class="step">
+        <input type="checkbox" data-step="1">
+        <div class="step-content">
+          <strong>Créer le dépôt en mode Public</strong>
+          <span>Cliquez sur "+ Nouveau Dépôt GitHub", nommez-le, cochez <code>Public</code> et validez.</span>
+        </div>
+      </label>
+      <label class="step">
+        <input type="checkbox" data-step="2">
+        <div class="step-content">
+          <strong>Ajouter le fichier index.html</strong>
+          <span>Cliquez sur <code>creating a new file</code>, nommez le fichier exactement <code>index.html</code> et collez votre code.</span>
+        </div>
+      </label>
+      <label class="step">
+        <input type="checkbox" data-step="3">
+        <div class="step-content">
+          <strong>Enregistrer (Commit)</strong>
+          <span>Cliquez sur le bouton vert <code>Commit changes...</code> en haut à droite pour sauvegarder.</span>
+        </div>
+      </label>
+      <label class="step">
+        <input type="checkbox" data-step="4">
+        <div class="step-content">
+          <strong>Activer GitHub Pages</strong>
+          <span>Allez dans <code>Settings</code> > <code>Pages</code> (menu gauche). Sous <em>Branch</em>, passez <code>None</code> sur <code>main</code> puis cliquez sur <code>Save</code>.</span>
+        </div>
+      </label>
+      <label class="step">
+        <input type="checkbox" data-step="5">
+        <div class="step-content">
+          <strong>Vérifier le site en ligne</strong>
+          <span>Patientez 1 à 2 minutes, actualisez la page (F5) et cliquez sur <code>Ouvrir le site en ligne</code> ci-dessus.</span>
+        </div>
+      </label>
+    </div>
+  </section>
+
+  <!-- 3. Générateur README.md -->
+  <section class="card">
+    <h2>3. Générateur rapide de présentation (README.md)</h2>
+    <div class="field">
+      <label for="desc">Description courte de votre application</label>
+      <input type="text" id="desc" placeholder="ex: Générateur interactif de patrons de boîtes pliantes à l'échelle.">
+    </div>
+    <div class="readme-box">
+      <textarea id="readme-out" readonly></textarea>
+      <button class="btn-copy" id="copy-btn">Copier le contenu du README.md</button>
+    </div>
+  </section>
+
+  <!-- 4. Lexique -->
+  <section class="card">
+    <h2>4. Lexique express</h2>
+    <div class="glossary">
+      <div class="term">
+        <strong>Repository (Dépôt)</strong>
+        <p>Le dossier principal qui contient tous les fichiers de votre projet.</p>
+      </div>
+      <div class="term">
+        <strong>Commit</strong>
+        <p>L'action d'enregistrer une modification dans l'historique du projet.</p>
+      </div>
+      <div class="term">
+        <strong>Branch (main)</strong>
+        <p>La version principale et officielle de votre application.</p>
+      </div>
+      <div class="term">
+        <strong>index.html</strong>
+        <p>Le nom obligatoire de la page d'accueil pour que le site s'affiche.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const userIn = document.getElementById('user');
+  const repoIn = document.getElementById('repo');
+  const descIn = document.getElementById('desc');
+  const readmeOut = document.getElementById('readme-out');
+  const checkboxes = document.querySelectorAll('#checklist input[type="checkbox"]');
+
+  // Chargement sauvegarde locale
+  userIn.value = localStorage.getItem('gh_user') || '';
+  repoIn.value = localStorage.getItem('gh_repo') || 'patron-boite';
+  descIn.value = localStorage.getItem('gh_desc') || 'Application web hébergée sur GitHub Pages.';
+
+  checkboxes.forEach(cb => {
+    const saved = localStorage.getItem('gh_step_' + cb.dataset.step) === 'true';
+    cb.checked = saved;
+    if (saved) cb.closest('.step').classList.add('done');
+  });
+
+  function updateAll() {
+    const u = userIn.value.trim() || 'votre-pseudo';
+    const r = repoIn.value.trim().replace(/\s+/g, '-') || 'mon-projet';
+    const d = descIn.value.trim() || 'Application web interactive.';
+
+    localStorage.setItem('gh_user', userIn.value.trim());
+    localStorage.setItem('gh_repo', repoIn.value.trim());
+    localStorage.setItem('gh_desc', descIn.value.trim());
+
+    // Mise à jour des liens
